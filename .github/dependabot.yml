@@ -6,6 +6,9 @@ updates:
         directory: "/"
         schedule:
             interval: "monthly"
+        cooldown:
+            default-days: 7
+            semver-major-days: 14
         groups:
             backend-dependencies:
                 patterns:
@@ -20,6 +23,8 @@ updates:
         directory: "/"
         schedule:
             interval: "monthly"
+        cooldown:
+            default-days: 7
         groups:
             github-actions:
                 patterns:
@@ -28,3 +33,15 @@ updates:
                     - "patch"
                     - "minor"
                     - "major"
+
+    # Config for the container images the examples run on (docker compose)
+    -   package-ecosystem: "docker-compose"
+        directory: "/examples/spring-for-graphql-subscriptions"
+        schedule:
+            interval: "monthly"
+        cooldown:
+            default-days: 7
+        groups:
+            docker-compose:
+                patterns:
+                    - "*"
