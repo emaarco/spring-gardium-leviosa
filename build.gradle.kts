@@ -35,6 +35,7 @@ tasks.getByName<BootJar>("bootJar") {
 }
 
 val springBootBom = libs.spring.boot.bom
+val kotlinxCoroutinesVersion = libs.versions.kotlinx.coroutines.version.get()
 
 subprojects {
 
@@ -48,6 +49,20 @@ subprojects {
     dependencies {
         "implementation"(platform(springBootBom))
         "testImplementation"(platform(springBootBom))
+    }
+
+    /**
+     * kotlinx-coroutines 1.11.0 restores ThreadContextElements out of order when a Flow is adapted
+     * to a Flux, which breaks Micrometer observation scopes in GraphQL subscriptions returning Flow.
+     * Remove this pin once https://github.com/Kotlin/kotlinx.coroutines/issues/4754 ships a fix.
+     */
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == "org.jetbrains.kotlinx" && requested.name.startsWith("kotlinx-coroutines")) {
+                useVersion(kotlinxCoroutinesVersion)
+                because("kotlinx-coroutines 1.11.0 breaks observation scopes, see Kotlin/kotlinx.coroutines#4754")
+            }
+        }
     }
 
     println("Enabling ktLint plugin in project ${project.name}...")
