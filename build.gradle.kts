@@ -71,7 +71,6 @@ subprojects {
     ktlint {
         debug.set(true)
         outputToConsole.set(true)
-        version.set("1.5.0")
     }
 
     /**
