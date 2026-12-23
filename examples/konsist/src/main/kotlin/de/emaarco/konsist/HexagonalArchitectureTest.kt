@@ -33,6 +33,12 @@ abstract class HexagonalArchitectureTest(
                 inAdaptersLayer.dependsOn(domainLayer, inPortsLayer)
                 outAdaptersLayer.dependsOn(domainLayer, outPortsLayer)
                 applicationLayer.dependsOn(domainLayer, inPortsLayer, outPortsLayer)
+
+                inPortsLayer.doesNotDependOn(outPortsLayer, inAdaptersLayer, outAdaptersLayer, applicationLayer)
+                outPortsLayer.doesNotDependOn(inPortsLayer, inAdaptersLayer, outAdaptersLayer, applicationLayer)
+                inAdaptersLayer.doesNotDependOn(outPortsLayer, outAdaptersLayer, applicationLayer)
+                outAdaptersLayer.doesNotDependOn(inPortsLayer, inAdaptersLayer, applicationLayer)
+                applicationLayer.doesNotDependOn(inAdaptersLayer, outAdaptersLayer)
             }
     }
 
