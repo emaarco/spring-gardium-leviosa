@@ -1,6 +1,7 @@
 package de.emaarco.konsist
 
 import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import org.junit.jupiter.api.Test
@@ -11,10 +12,11 @@ abstract class BasicCodingGuidelinesTest(
     val pathFromRoot: String,
 ) {
 
+    protected open fun projectScope(): KoScope = Konsist.scopeFromProject()
+
     @Test
     fun `each class has package declaration`() {
-        Konsist
-            .scopeFromProject(pathFromRoot)
+        projectScope()
             .classesAndInterfacesAndObjects()
             .assertTrue { it.resideInPackage("..") }
     }

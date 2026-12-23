@@ -3,6 +3,7 @@ package de.emaarco.konsist
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.architecture.KoArchitectureCreator.assertArchitecture
 import com.lemonappdev.konsist.api.architecture.Layer
+import com.lemonappdev.konsist.api.container.KoScope
 import com.lemonappdev.konsist.api.declaration.KoClassDeclaration
 import com.lemonappdev.konsist.api.declaration.KoInterfaceDeclaration
 import com.lemonappdev.konsist.api.verify.assertTrue
@@ -14,6 +15,13 @@ abstract class HexagonalArchitectureTest(
 ) {
 
     private val inboundPortPackage = "$rootPackage.application.port.inbound"
+
+    protected open fun productionScope(): KoScope = Konsist.scopeFromProduction()
+
+    private fun productionDeclarationsIn(packagePattern: String) =
+        productionScope()
+            .classesAndInterfacesAndObjects(includeNested = false, includeLocal = false)
+            .filter { it.resideInPackage(packagePattern) }
 
     @Test
     fun `hexagonal architecture should be respected`() {
@@ -55,12 +63,8 @@ abstract class HexagonalArchitectureTest(
 
         @Test
         fun `in ports should either be use-cases or queries`() {
-            Konsist
-                .scopeFromProject("..application.port.inbound..")
-                .classesAndInterfacesAndObjects(includeNested = false, includeLocal = false)
-                .assertTrue {
-                    it.hasInterfaceWithName("UseCase") || it.hasInterfaceWithName("Query")
-                }
+            productionDeclarationsIn("$inboundPortPackage..")
+                .assertTrue { it.hasNameEndingWith("UseCase") || it.hasNameEndingWith("Query") }
         }
     }
 
@@ -69,28 +73,23 @@ abstract class HexagonalArchitectureTest(
 
         @Test
         fun `application services are classes`() {
-            Konsist
-                .scopeFromProject("..application.service..")
-                .files
+            productionDeclarationsIn("$rootPackage.application.service..")
                 .assertTrue { it is KoClassDeclaration }
         }
 
         @Test
         fun `application services should be named with Service suffix`() {
-            Konsist
-                .scopeFromProject("..application.service..")
-                .classesAndInterfacesAndObjects(includeNested = false, includeLocal = false)
+            productionDeclarationsIn("$rootPackage.application.service..")
                 .assertTrue { it.hasNameEndingWith("Service") }
         }
 
         @Test
         fun `application service should implement exactly one use-case`() {
-            Konsist
-                .scopeFromProject("..application.service..")
-                .classesAndInterfacesAndObjects(includeNested = false, includeLocal = false)
+            productionDeclarationsIn("$rootPackage.application.service..")
                 .assertTrue { service ->
-                    val parentInterfaces = service.parentInterfaces()
-                    val useCases = parentInterfaces.filter { it.resideInPackage("..application.port.inbound") }
+                    val parentTypes = service.parentInterfaces().mapNotNull { it.sourceDeclaration }
+                    val parentInterfaces = parentTypes.mapNotNull { it.asInterfaceDeclaration() }
+                    val useCases = parentInterfaces.filter { it.resideInPackage("$inboundPortPackage..") }
                     useCases.size == 1
                 }
         }
