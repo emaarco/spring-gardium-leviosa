@@ -40,7 +40,6 @@ dependencies {
  * The HTML report lands in build/reports/pitest/index.html.
  */
 pitest {
-    pitestVersion.set("1.22.1")
     targetClasses.set(
         setOf(
             "de.emaarco.example.adapter.inbound.graphql.*",

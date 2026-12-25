@@ -101,7 +101,6 @@ dependencies {
 }
 
 pitest {
-    pitestVersion.set("1.22.1")
     // Mutate only the behavioural surface the tests actually assert on — keeps the score meaningful.
     targetClasses.set(
         setOf(
