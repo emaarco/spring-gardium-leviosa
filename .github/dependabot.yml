@@ -6,6 +6,8 @@ updates:
         directory: "/"
         schedule:
             interval: "monthly"
+        labels:
+            - "dependencies"
         cooldown:
             default-days: 7
             semver-major-days: 14
@@ -23,6 +25,8 @@ updates:
         directory: "/"
         schedule:
             interval: "monthly"
+        labels:
+            - "dependencies"
         cooldown:
             default-days: 7
         groups:
@@ -39,6 +43,8 @@ updates:
         directory: "/examples/spring-for-graphql-subscriptions"
         schedule:
             interval: "monthly"
+        labels:
+            - "dependencies"
         cooldown:
             default-days: 7
         groups:
