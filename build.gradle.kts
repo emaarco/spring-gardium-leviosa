@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.springframework.boot.gradle.tasks.bundling.BootJar
 
@@ -15,15 +16,6 @@ allprojects {
     repositories {
         mavenCentral()
     }
-
-    /**
-     * Disables task that due to the current library versions are not working (but also not required)
-     * Please check them regularly to see if they can be enabled again
-     */
-    val disabledTasks = arrayOf("runKtlintCheckOverKotlinScripts", "runKtlintFormatOverKotlinScripts")
-    tasks.matching { it.name in disabledTasks }.configureEach {
-        enabled = false
-    }
 }
 
 tasks.getByName<Jar>("jar") {
@@ -35,7 +27,9 @@ tasks.getByName<BootJar>("bootJar") {
 }
 
 val springBootBom = libs.spring.boot.bom
-val kotlinxCoroutinesVersion = libs.versions.kotlinx.coroutines.version.get()
+val kotlinxCoroutinesVersion =
+    libs.versions.kotlinx.coroutines.version
+        .get()
 
 subprojects {
 
@@ -90,7 +84,7 @@ subprojects {
     tasks.withType<KotlinCompile>().configureEach {
         println("Configuring $name in project ${project.name}...")
         compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(javaToolchainVersion.toString()))
+            jvmTarget.set(JvmTarget.fromTarget(javaToolchainVersion.toString()))
             freeCompilerArgs.add("-Xjsr305=strict")
         }
     }
